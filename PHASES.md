@@ -14,7 +14,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 0  | Planning and repository setup           | —                       | ✅     | `docs: add phases plan` |
 | 1  | Eureka Server                           | User story 3.1          | ✅     | `feat(eureka)` |
 | 2  | Customer Service                        | User story 1.1          | ✅     | `feat(customer)` |
-| 3  | Restaurant Service                      | User story 1.1          | ⏳     | `feat(restaurant)` |
+| 3  | Restaurant Service                      | User story 1.1          | ✅     | `feat(restaurant)` |
 | 4  | Order Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳  | `feat(order)` |
 | 5  | Delivery Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳ | `feat(delivery)` |
 | 6  | Event-driven messaging (RabbitMQ + DLQ) | User story 4.1          | ⏳     | `feat(events)` |
@@ -46,9 +46,9 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] Registers with Eureka. Seeds the demo accounts.
 
 ### Phase 3 — Restaurant Service (`restaurant-service`, port 8082, `restaurant_db`)
-- [ ] Copy `Restaurant`, `MenuItem`, repositories, DTOs, service, controller.
-- [ ] `Restaurant.owner` (a `Customer` entity) becomes `ownerId` (a plain `Long`).
-- [ ] Registers with Eureka. Seeds the demo restaurants and menus.
+- [x] Copy `Restaurant`, `MenuItem`, repositories, DTOs, service, controller.
+- [x] `Restaurant.owner` (a `Customer` entity) becomes `ownerId` (a plain `Long`).
+- [x] Registers with Eureka. Seeds the demo restaurants and menus.
 
 ### Phase 4 — Order Service (`order-service`, port 8083, `order_db`)
 - [ ] `Order` keeps `customerId` / `restaurantId` instead of entity relations, plus a copy of the names it shows.
