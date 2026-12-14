@@ -21,7 +21,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 7  | API Gateway (routing, JWT, rate limit)  | User story 3.2          | ✅     | `feat(gateway)` |
 | 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ✅     | `build(docker)` |
 | 9  | Postman collection through the gateway  | User story 5.1          | ✅     | `test(postman)` |
-| 10 | Documentation                           | User story 5.2          | ⏳     | `docs` |
+| 10 | Documentation                           | User story 5.2          | ✅     | `docs` |
 | 11 | End-to-end verification                 | User story 5.1          | ⏳     | `fix` / `docs` |
 
 ---
@@ -95,10 +95,10 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] Requests for the fault tolerance and rate limiting checks.
 
 ### Phase 10 — Documentation
-- [ ] `docs/architecture.md` — diagram of services, databases, gateway and message flows.
-- [ ] `docs/api-contracts.md` — endpoints, request and response formats per service.
-- [ ] `docs/migration-decision-log.md` — why each boundary and each technical choice.
-- [ ] `README.md` — how to run the whole system.
+- [x] `docs/architecture.md` — diagram of services, databases, gateway and message flows.
+- [x] `docs/api-contracts.md` — endpoints, request and response formats per service.
+- [x] `docs/migration-decision-log.md` — why each boundary and each technical choice.
+- [x] `README.md` — how to run the whole system.
 
 ### Phase 11 — End-to-end verification
 - [ ] `docker compose up --build` starts everything; all 4 services visible in Eureka.
