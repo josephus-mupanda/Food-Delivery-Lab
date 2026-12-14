@@ -22,7 +22,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ✅     | `build(docker)` |
 | 9  | Postman collection through the gateway  | User story 5.1          | ✅     | `test(postman)` |
 | 10 | Documentation                           | User story 5.2          | ✅     | `docs` |
-| 11 | End-to-end verification                 | User story 5.1          | 🔄     | `fix` / `docs` |
+| 11 | End-to-end verification                 | User story 5.1          | ✅     | `fix` / `docs` |
 
 ---
 
@@ -111,11 +111,17 @@ Already verified on a local machine, without Docker (apps started with `java -ja
 - [x] Gateway: public routes, 401 without/with a bad token, forged `X-User-*` headers ignored, `/internal/**` not routed.
 - [x] Order is still saved when RabbitMQ is down (publish error logged).
 
-Still to do with Docker Desktop (needs Docker Compose v2):
-- [ ] `docker compose up --build` starts everything; all 4 services visible in Eureka.
-- [ ] Run the Postman collection end to end (event-driven delivery assignment, status updates, cancellation).
-- [ ] Stop one service and check the others keep working; check a failed message lands in a `.dlq` queue.
-- [ ] Rate limiting returns 429 (needs Redis).
+Verified with Docker (Docker Toolbox VM, `docker-compose` 1.x, Docker engine 19.03), all calls through the gateway:
+- [x] `docker-compose up --build` builds the 6 images; all 9 containers become healthy; all 4 services + gateway visible in Eureka.
+- [x] Full flow: login → browse restaurants → place order → `OrderPlacedEvent` creates the delivery and assigns a driver →
+      owner sets CONFIRMED / PREPARING / READY_FOR_PICKUP → driver sets PICKED_UP / DELIVERED →
+      `DeliveryStatusUpdatedEvent` moves the order to OUT_FOR_DELIVERY / DELIVERED.
+- [x] Cancellation: `OrderCancelledEvent` sets the delivery to CANCELLED.
+- [x] Restaurant Service stopped: order placement returns 503 "Restaurant Service is unavailable", the breaker goes OPEN,
+      other endpoints keep answering 200; after restarting it the gateway route works again by itself.
+- [x] Dead letter queue: an unreadable message and an `OrderPlacedEvent` for an unknown order (retried 3 times) both end up
+      in `delivery-service.order-placed.dlq`.
+- [x] Rate limiting: order placement and login return 429 once the burst is used up.
 
 ---
 
