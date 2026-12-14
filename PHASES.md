@@ -12,8 +12,8 @@ Each phase ends with one or more commits, and the progress table below is update
 | #  | Phase                                   | Lab requirement covered | Status | Commit message (prefix) |
 |----|-----------------------------------------|-------------------------|--------|-------------------------|
 | 0  | Planning and repository setup           | —                       | ✅     | `docs: add phases plan` |
-| 1  | Eureka Server                           | User story 3.1          | ⏳     | `feat(eureka)` |
-| 2  | Customer Service                        | User story 1.1          | ⏳     | `feat(customer)` |
+| 1  | Eureka Server                           | User story 3.1          | ✅     | `feat(eureka)` |
+| 2  | Customer Service                        | User story 1.1          | ✅     | `feat(customer)` |
 | 3  | Restaurant Service                      | User story 1.1          | ⏳     | `feat(restaurant)` |
 | 4  | Order Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳  | `feat(order)` |
 | 5  | Delivery Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳ | `feat(delivery)` |
@@ -35,15 +35,15 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] Create this `PHASES.md`.
 
 ### Phase 1 — Eureka Server (`eureka-server`, port 8761)
-- [ ] New Spring Boot project with `@EnableEurekaServer`.
-- [ ] It does not register itself; dashboard at `http://localhost:8761`.
+- [x] New Spring Boot project with `@EnableEurekaServer`.
+- [x] It does not register itself; dashboard at `http://localhost:8761`.
 
 ### Phase 2 — Customer Service (`customer-service`, port 8081, `customer_db`)
-- [ ] Copy `Customer`, `Role`, repository, DTOs, register/login logic from the monolith.
-- [ ] Issues JWT tokens on register/login (the gateway validates them later).
-- [ ] Reads the logged-in user from the `X-User-*` headers sent by the gateway.
-- [ ] Internal endpoints for other services: `GET /internal/customers/{id}`, `GET /internal/customers/drivers`.
-- [ ] Registers with Eureka. Seeds the demo accounts.
+- [x] Copy `Customer`, `Role`, repository, DTOs, register/login logic from the monolith.
+- [x] Issues JWT tokens on register/login (the gateway validates them later).
+- [x] Reads the logged-in user from the `X-User-*` headers sent by the gateway.
+- [x] Internal endpoints for other services: `GET /internal/customers/{id}`, `GET /internal/customers/drivers`.
+- [x] Registers with Eureka. Seeds the demo accounts.
 
 ### Phase 3 — Restaurant Service (`restaurant-service`, port 8082, `restaurant_db`)
 - [ ] Copy `Restaurant`, `MenuItem`, repositories, DTOs, service, controller.
