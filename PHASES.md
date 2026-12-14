@@ -1,0 +1,119 @@
+# Project Phases — Monolith to Microservices
+
+This file splits the lab ("Food Delivery Platform — Microservices in Spring Boot") into small phases.
+Each phase ends with one or more commits, and the progress table below is updated as we go.
+
+**Status legend:** ✅ Done · 🔄 In progress · ⏳ Not started
+
+---
+
+## Progress table
+
+| #  | Phase                                   | Lab requirement covered | Status | Commit message (prefix) |
+|----|-----------------------------------------|-------------------------|--------|-------------------------|
+| 0  | Planning and repository setup           | —                       | ✅     | `docs: add phases plan` |
+| 1  | Eureka Server                           | User story 3.1          | ⏳     | `feat(eureka)` |
+| 2  | Customer Service                        | User story 1.1          | ⏳     | `feat(customer)` |
+| 3  | Restaurant Service                      | User story 1.1          | ⏳     | `feat(restaurant)` |
+| 4  | Order Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳  | `feat(order)` |
+| 5  | Delivery Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳ | `feat(delivery)` |
+| 6  | Event-driven messaging (RabbitMQ + DLQ) | User story 4.1          | ⏳     | `feat(events)` |
+| 7  | API Gateway (routing, JWT, rate limit)  | User story 3.2          | ⏳     | `feat(gateway)` |
+| 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ⏳     | `build(docker)` |
+| 9  | Postman collection through the gateway  | User story 5.1          | ⏳     | `test(postman)` |
+| 10 | Documentation                           | User story 5.2          | ⏳     | `docs` |
+| 11 | End-to-end verification                 | User story 5.1          | ⏳     | `fix` / `docs` |
+
+---
+
+## Phase details
+
+### Phase 0 — Planning and repository setup
+- [x] Read the monolith (models, repositories, services, controllers, security).
+- [x] Decide the service boundaries and how data that crossed domains is replaced (see "Key decisions" below).
+- [x] Point the git remote to `https://github.com/josephus-mupanda/Food-Delivery-Lab.git`.
+- [x] Create this `PHASES.md`.
+
+### Phase 1 — Eureka Server (`eureka-server`, port 8761)
+- [ ] New Spring Boot project with `@EnableEurekaServer`.
+- [ ] It does not register itself; dashboard at `http://localhost:8761`.
+
+### Phase 2 — Customer Service (`customer-service`, port 8081, `customer_db`)
+- [ ] Copy `Customer`, `Role`, repository, DTOs, register/login logic from the monolith.
+- [ ] Issues JWT tokens on register/login (the gateway validates them later).
+- [ ] Reads the logged-in user from the `X-User-*` headers sent by the gateway.
+- [ ] Internal endpoints for other services: `GET /internal/customers/{id}`, `GET /internal/customers/drivers`.
+- [ ] Registers with Eureka. Seeds the demo accounts.
+
+### Phase 3 — Restaurant Service (`restaurant-service`, port 8082, `restaurant_db`)
+- [ ] Copy `Restaurant`, `MenuItem`, repositories, DTOs, service, controller.
+- [ ] `Restaurant.owner` (a `Customer` entity) becomes `ownerId` (a plain `Long`).
+- [ ] Registers with Eureka. Seeds the demo restaurants and menus.
+
+### Phase 4 — Order Service (`order-service`, port 8083, `order_db`)
+- [ ] `Order` keeps `customerId` / `restaurantId` instead of entity relations, plus a copy of the names it shows.
+- [ ] `OrderItem` keeps `menuItemId` + a copy of the name and price at order time.
+- [ ] OpenFeign `CustomerClient` → validate customer and delivery address.
+- [ ] OpenFeign `RestaurantClient` → validate restaurant, menu items and prices.
+- [ ] Resilience4j circuit breaker on every Feign client, with a fallback that returns a clear error (503).
+- [ ] Circuit breaker states visible at `/actuator/circuitbreakers`.
+- [ ] Internal endpoint `GET /internal/orders/{id}` for the Delivery Service.
+- [ ] Unit tests for the order rules (mocked Feign clients).
+
+### Phase 5 — Delivery Service (`delivery-service`, port 8084, `delivery_db`)
+- [ ] `Delivery` keeps `orderId` / `driverId` instead of entity relations.
+- [ ] OpenFeign `OrderClient` → fetch order details when creating a delivery.
+- [ ] OpenFeign `CustomerClient` → list drivers / check a driver exists.
+- [ ] Circuit breakers + fallbacks (if Customer Service is down the delivery just stays `PENDING`).
+- [ ] Notifications (logged messages) move here, out of the order request.
+- [ ] Unit tests for the delivery rules.
+
+### Phase 6 — Event-driven messaging with RabbitMQ
+- [ ] Topic exchange `food-delivery.events`.
+- [ ] Order Service publishes `OrderPlacedEvent` and `OrderCancelledEvent` (only after the DB commit).
+- [ ] Delivery Service consumes `OrderPlacedEvent` → creates the delivery and assigns a driver.
+- [ ] Delivery Service consumes `OrderCancelledEvent` → cancels the delivery.
+- [ ] Delivery Service publishes `DeliveryStatusUpdatedEvent` → Order Service updates the order status.
+- [ ] Retry 3 times, then send the failed message to a dead letter queue (`*.dlq`).
+
+### Phase 7 — API Gateway (`api-gateway`, port 8080)
+- [ ] Spring Cloud Gateway routes `/api/customers/**`, `/api/restaurants/**`, `/api/orders/**`, `/api/deliveries/**` to `lb://<service-name>`.
+- [ ] Global JWT filter: public paths pass, other paths need a valid token; adds `X-User-*` headers.
+- [ ] Rate limiting (Redis token bucket) on order placement and login.
+
+### Phase 8 — Docker
+- [ ] Multi-stage `Dockerfile` (Maven build stage + small JRE runtime stage) for each of the 6 apps.
+- [ ] `.dockerignore` for each app.
+- [ ] `application-docker.yml` for each app (container hostnames, values from environment variables).
+- [ ] Root `docker-compose.yml`: PostgreSQL (4 databases), RabbitMQ, Redis, Eureka, 4 services, Gateway.
+- [ ] Health checks + `depends_on: condition: service_healthy` for the startup order.
+- [ ] `.env.example` for the secrets.
+
+### Phase 9 — Postman collection
+- [ ] All endpoints called through the gateway (`http://localhost:8080`).
+- [ ] Full flow: register → browse restaurants → place order → delivery assigned automatically → picked up → delivered.
+- [ ] Requests for the fault tolerance and rate limiting checks.
+
+### Phase 10 — Documentation
+- [ ] `docs/architecture.md` — diagram of services, databases, gateway and message flows.
+- [ ] `docs/api-contracts.md` — endpoints, request and response formats per service.
+- [ ] `docs/migration-decision-log.md` — why each boundary and each technical choice.
+- [ ] `README.md` — how to run the whole system.
+
+### Phase 11 — End-to-end verification
+- [ ] `docker compose up --build` starts everything; all 4 services visible in Eureka.
+- [ ] Run the Postman collection end to end.
+- [ ] Stop one service and check the others keep working.
+
+---
+
+## Key decisions (short version — full reasoning goes in `docs/migration-decision-log.md`)
+
+| Monolith | Microservices |
+|----------|---------------|
+| One database with foreign keys between domains | One database per service; foreign keys become plain IDs |
+| `OrderService` calls `RestaurantRepository` / `CustomerRepository` directly | Order Service calls Restaurant and Customer Services with OpenFeign |
+| Delivery created synchronously inside `placeOrder` | Order Service publishes `OrderPlacedEvent`; Delivery Service creates the delivery |
+| Notifications sent inside the HTTP request (slow) | Notifications sent by the Delivery Service when it handles the events |
+| JWT checked by a filter in the single app | JWT checked once in the API Gateway, which forwards the user in `X-User-*` headers |
+| `Delivery` changes the `Order` status directly | Delivery Service publishes `DeliveryStatusUpdatedEvent`; Order Service updates its own order |
