@@ -185,8 +185,9 @@ container IP (`prefer-ip-address: true`).
 ## D11 — Docker: multi-stage builds, one compose file, health-checked startup order
 
 **Decision.**
-- Each Dockerfile has a **build stage** (`maven:3.9-eclipse-temurin-21`, dependencies downloaded in their own cached
-  layer) and a **runtime stage** (`eclipse-temurin:21-jre-alpine`, non-root user, only the jar).
+- Each Dockerfile has a **build stage** (`maven:3.9-eclipse-temurin-21-alpine`, dependencies downloaded in their own
+  cached layer; the Alpine variant because the Ubuntu-based Maven image does not start on the old Docker 19.03 engine of
+  Docker Toolbox) and a **runtime stage** (`eclipse-temurin:21-jre-alpine`, non-root user, only the jar).
 - `application-docker.yml` per service: container host names (`postgres`, `rabbitmq`, `redis`, `eureka-server`).
   Secrets have **no default** in this profile; they come from environment variables that compose reads from `.env`
   (`${VAR:?}` stops with a clear error if one is missing). `.env` is git-ignored; `.env.example` documents it.
@@ -197,6 +198,8 @@ container IP (`prefer-ip-address: true`).
 - The database init script is copied into a small `postgres` image (`docker/postgres/Dockerfile`) instead of being
   bind-mounted from the host, because mounting host files into a VM is unreliable.
 - Each Java container gets `JAVA_TOOL_OPTIONS=-Xmx256m`, so the 6 JVMs fit in a ~4 GB VM.
+- Redis has no host port: only the gateway uses it, inside the Docker network (and it cannot clash with another Redis
+  already running on the machine).
 
 ---
 

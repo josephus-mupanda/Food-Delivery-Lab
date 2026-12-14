@@ -82,19 +82,33 @@ Stop with `docker compose down`. Reset all data with `docker compose down -v`.
 ### Running Docker inside a VM (Docker Toolbox / docker-machine)
 
 The compose file also works with the older `docker-compose` 1.x used by Docker Toolbox (`docker-compose up --build`).
-Two things differ from Docker Desktop:
+The Dockerfiles build with the Alpine Maven image because the Ubuntu-based one fails on that old Docker engine.
+A few things differ from Docker Desktop:
 
 1. **Give the VM enough memory.** The default VM has 1 GB; the system needs about 4 GB (each Java app is capped at a
-   256 MB heap). With VirtualBox, once:
+   256 MB heap). With VirtualBox, once, while the VM is stopped:
    ```bash
-   docker-machine stop default
    VBoxManage modifyvm default --memory 4096 --cpus 2
-   docker-machine start default
-   eval $(docker-machine env default)      # in Git Bash: point the docker CLI at the VM
+   VBoxManage startvm default --type headless
    ```
-2. **Use the VM's IP instead of `localhost`** for every URL in this README (`docker-machine ip default`,
+2. **Point the docker CLI at the VM** (Git Bash). `eval $(docker-machine env default)` does this when it works;
+   otherwise set the variables by hand (the certificate folder is inside your docker-machine storage folder):
+   ```bash
+   export DOCKER_HOST=tcp://192.168.99.100:2376
+   export DOCKER_TLS_VERIFY=1
+   export DOCKER_CERT_PATH=~/.docker/machine/machines/default
+   ```
+3. **Start in stages** so the small VM is not overloaded by six JVMs starting at once:
+   ```bash
+   docker-compose up -d --build postgres rabbitmq redis eureka-server
+   docker-compose up -d customer-service restaurant-service order-service delivery-service
+   docker-compose up -d api-gateway
+   ```
+4. **Use the VM's IP instead of `localhost`** for every URL in this README (`docker-machine ip default`,
    usually `192.168.99.100`), e.g. `http://192.168.99.100:8080`. In Postman, set the `baseUrl` and
    `orderServiceUrl` collection variables to that IP.
+5. If RabbitMQ keeps crashing after the VM was switched off abruptly, recreate it with a fresh data volume:
+   `docker-compose rm -f -s -v rabbitmq && docker-compose up -d rabbitmq`.
 
 ### Environment variables (`.env`)
 

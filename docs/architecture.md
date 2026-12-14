@@ -93,7 +93,7 @@ RabbitMQ (:5672)       ──  Event bus (topic exchange "food-delivery.events")
 | **Delivery Service** | 8084 | Creates deliveries, assigns drivers, driver-side status (PICKED_UP, DELIVERED), sends notifications | `delivery_db`, Order + Customer (Feign), RabbitMQ |
 | **PostgreSQL** | 5432 | One server, four separate databases | — |
 | **RabbitMQ** | 5672 / 15672 | Event bus; UI at `http://localhost:15672` | — |
-| **Redis** | 6379 | Token buckets of the gateway rate limiter | — |
+| **Redis** | 6379 (inside the Docker network only) | Token buckets of the gateway rate limiter | — |
 
 ## 3. How a request is authenticated
 

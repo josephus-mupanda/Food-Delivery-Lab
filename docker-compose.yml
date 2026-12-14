@@ -52,8 +52,8 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    # No "ports:" on purpose: only the gateway talks to Redis, inside the Docker network.
+    # (This also avoids clashing with another Redis already using port 6379 on the machine.)
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

@@ -1,5 +1,5 @@
 # ---------- Stage 1: build the jar with Maven ----------
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
 # Copy pom.xml first and download the dependencies: Docker caches this layer until pom.xml changes.
 COPY pom.xml .
