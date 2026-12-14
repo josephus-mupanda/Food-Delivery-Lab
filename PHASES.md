@@ -22,7 +22,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ✅     | `build(docker)` |
 | 9  | Postman collection through the gateway  | User story 5.1          | ✅     | `test(postman)` |
 | 10 | Documentation                           | User story 5.2          | ✅     | `docs` |
-| 11 | End-to-end verification                 | User story 5.1          | ⏳     | `fix` / `docs` |
+| 11 | End-to-end verification                 | User story 5.1          | 🔄     | `fix` / `docs` |
 
 ---
 
@@ -101,9 +101,21 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] `README.md` — how to run the whole system.
 
 ### Phase 11 — End-to-end verification
+Already verified on a local machine, without Docker (apps started with `java -jar`, a local PostgreSQL with the 4 databases):
+- [x] Unit tests pass: Order Service (6), Delivery Service (4).
+- [x] All 4 services + gateway register in Eureka.
+- [x] Customer Service: register/login returns a JWT; 401 without user, 403 on another user's profile.
+- [x] Restaurant Service: seeded menus, owner-only updates (403 for another owner, 403 for a customer).
+- [x] Order Service: order placed with prices from the Restaurant Service via Feign; 404 for an unknown restaurant.
+- [x] Circuit breaker: with the Restaurant Service stopped, orders get a fast 503 and the breaker goes OPEN.
+- [x] Gateway: public routes, 401 without/with a bad token, forged `X-User-*` headers ignored, `/internal/**` not routed.
+- [x] Order is still saved when RabbitMQ is down (publish error logged).
+
+Still to do with Docker Desktop (needs Docker Compose v2):
 - [ ] `docker compose up --build` starts everything; all 4 services visible in Eureka.
-- [ ] Run the Postman collection end to end.
-- [ ] Stop one service and check the others keep working.
+- [ ] Run the Postman collection end to end (event-driven delivery assignment, status updates, cancellation).
+- [ ] Stop one service and check the others keep working; check a failed message lands in a `.dlq` queue.
+- [ ] Rate limiting returns 429 (needs Redis).
 
 ---
 
