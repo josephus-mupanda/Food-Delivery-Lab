@@ -79,6 +79,23 @@ The first build downloads the Maven dependencies and takes a few minutes. When `
 
 Stop with `docker compose down`. Reset all data with `docker compose down -v`.
 
+### Running Docker inside a VM (Docker Toolbox / docker-machine)
+
+The compose file also works with the older `docker-compose` 1.x used by Docker Toolbox (`docker-compose up --build`).
+Two things differ from Docker Desktop:
+
+1. **Give the VM enough memory.** The default VM has 1 GB; the system needs about 4 GB (each Java app is capped at a
+   256 MB heap). With VirtualBox, once:
+   ```bash
+   docker-machine stop default
+   VBoxManage modifyvm default --memory 4096 --cpus 2
+   docker-machine start default
+   eval $(docker-machine env default)      # in Git Bash: point the docker CLI at the VM
+   ```
+2. **Use the VM's IP instead of `localhost`** for every URL in this README (`docker-machine ip default`,
+   usually `192.168.99.100`), e.g. `http://192.168.99.100:8080`. In Postman, set the `baseUrl` and
+   `orderServiceUrl` collection variables to that IP.
+
 ### Environment variables (`.env`)
 
 | Variable | Used by | Purpose |

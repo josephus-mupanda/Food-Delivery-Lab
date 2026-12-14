@@ -192,6 +192,11 @@ container IP (`prefer-ip-address: true`).
   (`${VAR:?}` stops with a clear error if one is missing). `.env` is git-ignored; `.env.example` documents it.
 - Health checks on every container + `depends_on: condition: service_healthy`:
   infrastructure → 4 services → gateway.
+- The compose file declares `version: "2.4"` so it also runs on the older `docker-compose` 1.x of Docker Toolbox
+  (Docker running in a VirtualBox VM). That format supports `condition: service_healthy`; Docker Compose v2 ignores the line.
+- The database init script is copied into a small `postgres` image (`docker/postgres/Dockerfile`) instead of being
+  bind-mounted from the host, because mounting host files into a VM is unreliable.
+- Each Java container gets `JAVA_TOOL_OPTIONS=-Xmx256m`, so the 6 JVMs fit in a ~4 GB VM.
 
 ---
 
