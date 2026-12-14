@@ -15,7 +15,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 1  | Eureka Server                           | User story 3.1          | ✅     | `feat(eureka)` |
 | 2  | Customer Service                        | User story 1.1          | ✅     | `feat(customer)` |
 | 3  | Restaurant Service                      | User story 1.1          | ✅     | `feat(restaurant)` |
-| 4  | Order Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳  | `feat(order)` |
+| 4  | Order Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ✅  | `feat(order)` |
 | 5  | Delivery Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳ | `feat(delivery)` |
 | 6  | Event-driven messaging (RabbitMQ + DLQ) | User story 4.1          | ⏳     | `feat(events)` |
 | 7  | API Gateway (routing, JWT, rate limit)  | User story 3.2          | ⏳     | `feat(gateway)` |
@@ -51,14 +51,14 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] Registers with Eureka. Seeds the demo restaurants and menus.
 
 ### Phase 4 — Order Service (`order-service`, port 8083, `order_db`)
-- [ ] `Order` keeps `customerId` / `restaurantId` instead of entity relations, plus a copy of the names it shows.
-- [ ] `OrderItem` keeps `menuItemId` + a copy of the name and price at order time.
-- [ ] OpenFeign `CustomerClient` → validate customer and delivery address.
-- [ ] OpenFeign `RestaurantClient` → validate restaurant, menu items and prices.
-- [ ] Resilience4j circuit breaker on every Feign client, with a fallback that returns a clear error (503).
-- [ ] Circuit breaker states visible at `/actuator/circuitbreakers`.
-- [ ] Internal endpoint `GET /internal/orders/{id}` for the Delivery Service.
-- [ ] Unit tests for the order rules (mocked Feign clients).
+- [x] `Order` keeps `customerId` / `restaurantId` instead of entity relations, plus a copy of the names it shows.
+- [x] `OrderItem` keeps `menuItemId` + a copy of the name and price at order time.
+- [x] OpenFeign `CustomerClient` → validate customer and delivery address.
+- [x] OpenFeign `RestaurantClient` → validate restaurant, menu items and prices.
+- [x] Resilience4j circuit breaker on every Feign client, with a fallback that returns a clear error (503).
+- [x] Circuit breaker states visible at `/actuator/circuitbreakers`.
+- [x] Internal endpoint `GET /internal/orders/{id}` for the Delivery Service.
+- [x] Unit tests for the order rules (mocked Feign clients).
 
 ### Phase 5 — Delivery Service (`delivery-service`, port 8084, `delivery_db`)
 - [ ] `Delivery` keeps `orderId` / `driverId` instead of entity relations.
