@@ -1,0 +1,89 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: 6379
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000
+            response-timeout: 10s
+          # Routes are checked from top to bottom; the first one that matches is used.
+          # "lb://order-service" = ask Eureka for an instance of order-service (load-balanced).
+          routes:
+            # Placing an order is the busiest endpoint: max 1 new token per second, bursts of up to 5, per user.
+            # It must come BEFORE the general "orders" route, otherwise that one would match first.
+            - id: order-placement
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders
+                - Method=POST
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 5
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userOrIpKeyResolver}"
+
+            # Login is limited per IP address, to slow down password guessing.
+            - id: customer-login
+              uri: lb://customer-service
+              predicates:
+                - Path=/api/customers/login
+                - Method=POST
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 1
+                    redis-rate-limiter.burstCapacity: 5
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userOrIpKeyResolver}"
+
+            - id: customers
+              uri: lb://customer-service
+              predicates:
+                - Path=/api/customers/**
+
+            - id: restaurants
+              uri: lb://restaurant-service
+              predicates:
+                - Path=/api/restaurants/**
+
+            - id: orders
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders/**
+
+            - id: deliveries
+              uri: lb://delivery-service
+              predicates:
+                - Path=/api/deliveries/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+app:
+  jwt:
+    # Development-only default. Must be the SAME secret as the Customer Service (which creates the tokens).
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789abcdef}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # /actuator/gateway/routes lists the configured routes.
+        include: health,info,gateway
+
+logging:
+  level:
+    com.fooddelivery: INFO

@@ -18,7 +18,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 4  | Order Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ✅  | `feat(order)` |
 | 5  | Delivery Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ✅ | `feat(delivery)` |
 | 6  | Event-driven messaging (RabbitMQ + DLQ) | User story 4.1          | ✅     | `feat(events)` |
-| 7  | API Gateway (routing, JWT, rate limit)  | User story 3.2          | ⏳     | `feat(gateway)` |
+| 7  | API Gateway (routing, JWT, rate limit)  | User story 3.2          | ✅     | `feat(gateway)` |
 | 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ⏳     | `build(docker)` |
 | 9  | Postman collection through the gateway  | User story 5.1          | ⏳     | `test(postman)` |
 | 10 | Documentation                           | User story 5.2          | ⏳     | `docs` |
@@ -77,9 +77,9 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] Retry 3 times, then send the failed message to a dead letter queue (`*.dlq`).
 
 ### Phase 7 — API Gateway (`api-gateway`, port 8080)
-- [ ] Spring Cloud Gateway routes `/api/customers/**`, `/api/restaurants/**`, `/api/orders/**`, `/api/deliveries/**` to `lb://<service-name>`.
-- [ ] Global JWT filter: public paths pass, other paths need a valid token; adds `X-User-*` headers.
-- [ ] Rate limiting (Redis token bucket) on order placement and login.
+- [x] Spring Cloud Gateway routes `/api/customers/**`, `/api/restaurants/**`, `/api/orders/**`, `/api/deliveries/**` to `lb://<service-name>`.
+- [x] Global JWT filter: public paths pass, other paths need a valid token; adds `X-User-*` headers.
+- [x] Rate limiting (Redis token bucket) on order placement and login.
 
 ### Phase 8 — Docker
 - [ ] Multi-stage `Dockerfile` (Maven build stage + small JRE runtime stage) for each of the 6 apps.
