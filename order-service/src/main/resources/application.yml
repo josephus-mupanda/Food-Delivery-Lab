@@ -13,6 +13,22 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    connection-timeout: 5s
+    listener:
+      simple:
+        # If a listener throws, the message is tried again: 3 attempts in total, 2s then 4s apart...
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 2s
+          multiplier: 2
+        # ...and after the last failed attempt it is rejected, so RabbitMQ moves it to the dead letter queue.
+        default-requeue-rejected: false
   cloud:
     openfeign:
       # Wrap every Feign client in a Resilience4j circuit breaker (and use its fallback on failure).

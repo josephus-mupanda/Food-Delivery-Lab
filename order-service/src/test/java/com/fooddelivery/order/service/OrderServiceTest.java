@@ -8,6 +8,8 @@ import com.fooddelivery.order.client.RestaurantDto;
 import com.fooddelivery.order.dto.OrderItemRequest;
 import com.fooddelivery.order.dto.OrderResponse;
 import com.fooddelivery.order.dto.PlaceOrderRequest;
+import com.fooddelivery.order.event.DeliveryStatusUpdatedEvent;
+import com.fooddelivery.order.event.OrderPlacedEvent;
 import com.fooddelivery.order.exception.BadRequestException;
 import com.fooddelivery.order.model.Order;
 import com.fooddelivery.order.model.OrderStatus;
@@ -19,6 +21,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -29,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /** Plain unit tests: the Feign clients and the repository are mocks, no database or other service needed. */
@@ -43,6 +47,8 @@ class OrderServiceTest {
     private CustomerClient customerClient;
     @Mock
     private RestaurantClient restaurantClient;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private OrderService orderService;
@@ -74,6 +80,7 @@ class OrderServiceTest {
         assertThat(response.restaurantOwnerId()).isEqualTo(4L);
         assertThat(response.deliveryAddress()).isEqualTo("12 Oxford Street, Osu"); // saved profile address
         assertThat(response.pickupAddress()).isEqualTo("45 Cantonments Road, Accra");
+        verify(eventPublisher).publishEvent(any(OrderPlacedEvent.class));
     }
 
     @Test
@@ -90,6 +97,7 @@ class OrderServiceTest {
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("unavailable");
         verify(orderRepository, never()).save(any());
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
@@ -128,5 +136,17 @@ class OrderServiceTest {
         assertThatThrownBy(() -> orderService.cancel(5L, ALICE))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("can no longer be cancelled");
+    }
+
+    @Test
+    void deliveryPickedUp_movesOrderToOutForDelivery() {
+        Order order = Order.builder().id(5L).customerId(2L).status(OrderStatus.READY_FOR_PICKUP).build();
+        when(orderRepository.findById(5L)).thenReturn(Optional.of(order));
+
+        orderService.applyDeliveryStatusUpdate(new DeliveryStatusUpdatedEvent(9L, 5L, 6L, "PICKED_UP"));
+
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.OUT_FOR_DELIVERY);
+        assertThat(order.getDeliveryId()).isEqualTo(9L);
+        assertThat(order.getDriverId()).isEqualTo(6L);
     }
 }

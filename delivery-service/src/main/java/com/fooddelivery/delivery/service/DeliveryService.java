@@ -5,6 +5,7 @@ import com.fooddelivery.delivery.client.CustomerDto;
 import com.fooddelivery.delivery.client.OrderClient;
 import com.fooddelivery.delivery.client.OrderDto;
 import com.fooddelivery.delivery.dto.DeliveryResponse;
+import com.fooddelivery.delivery.event.DeliveryStatusUpdatedEvent;
 import com.fooddelivery.delivery.exception.BadRequestException;
 import com.fooddelivery.delivery.exception.ResourceNotFoundException;
 import com.fooddelivery.delivery.model.Delivery;
@@ -14,6 +15,7 @@ import com.fooddelivery.delivery.repository.DeliveryRepository;
 import com.fooddelivery.delivery.security.AuthenticatedUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,7 @@ public class DeliveryService {
     private final OrderClient orderClient;
     private final CustomerClient customerClient;
     private final NotificationService notificationService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /** Creates the delivery of a newly placed order and assigns the first free driver, if any. */
     @Transactional
@@ -71,6 +74,7 @@ public class DeliveryService {
         notificationService.sendOrderConfirmation(order);
         if (saved.getDriverId() != null) {
             notificationService.notifyDriverAssigned(saved);
+            publishStatusUpdate(saved);
         }
     }
 
@@ -128,6 +132,7 @@ public class DeliveryService {
         }
         assign(delivery, driverId);
         notificationService.notifyDriverAssigned(delivery);
+        publishStatusUpdate(delivery);
         return DeliveryResponse.from(delivery);
     }
 
@@ -152,7 +157,15 @@ public class DeliveryService {
         }
 
         notificationService.sendDeliveryStatusUpdate(delivery);
+        // The Order Service listens to this event and moves the order to OUT_FOR_DELIVERY / DELIVERED.
+        publishStatusUpdate(delivery);
         return DeliveryResponse.from(delivery);
+    }
+
+    /** Sent to RabbitMQ after the commit by DeliveryEventPublisher. */
+    private void publishStatusUpdate(Delivery delivery) {
+        eventPublisher.publishEvent(new DeliveryStatusUpdatedEvent(
+                delivery.getId(), delivery.getOrderId(), delivery.getDriverId(), delivery.getStatus().name()));
     }
 
     private void assign(Delivery delivery, Long driverId) {

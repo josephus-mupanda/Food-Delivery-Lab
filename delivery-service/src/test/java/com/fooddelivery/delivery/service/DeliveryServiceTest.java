@@ -4,6 +4,7 @@ import com.fooddelivery.delivery.client.CustomerClient;
 import com.fooddelivery.delivery.client.CustomerDto;
 import com.fooddelivery.delivery.client.OrderClient;
 import com.fooddelivery.delivery.client.OrderDto;
+import com.fooddelivery.delivery.event.DeliveryStatusUpdatedEvent;
 import com.fooddelivery.delivery.exception.BadRequestException;
 import com.fooddelivery.delivery.model.Delivery;
 import com.fooddelivery.delivery.model.DeliveryStatus;
@@ -16,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -46,6 +48,8 @@ class DeliveryServiceTest {
     private CustomerClient customerClient;
     @Mock
     private NotificationService notificationService;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private DeliveryService deliveryService;
@@ -68,6 +72,7 @@ class DeliveryServiceTest {
         assertThat(saved.getValue().getDriverId()).isEqualTo(7L);
         assertThat(saved.getValue().getCustomerId()).isEqualTo(2L);
         assertThat(saved.getValue().getPickupAddress()).isEqualTo("45 Cantonments Road, Accra");
+        verify(eventPublisher).publishEvent(any(DeliveryStatusUpdatedEvent.class)); // tells the Order Service
     }
 
     @Test
@@ -82,6 +87,7 @@ class DeliveryServiceTest {
         verify(deliveryRepository).save(saved.capture());
         assertThat(saved.getValue().getStatus()).isEqualTo(DeliveryStatus.PENDING);
         assertThat(saved.getValue().getDriverId()).isNull();
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test

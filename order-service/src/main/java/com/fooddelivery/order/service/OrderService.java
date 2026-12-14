@@ -8,6 +8,9 @@ import com.fooddelivery.order.client.RestaurantDto;
 import com.fooddelivery.order.dto.OrderItemRequest;
 import com.fooddelivery.order.dto.OrderResponse;
 import com.fooddelivery.order.dto.PlaceOrderRequest;
+import com.fooddelivery.order.event.DeliveryStatusUpdatedEvent;
+import com.fooddelivery.order.event.OrderCancelledEvent;
+import com.fooddelivery.order.event.OrderPlacedEvent;
 import com.fooddelivery.order.exception.BadRequestException;
 import com.fooddelivery.order.exception.ResourceNotFoundException;
 import com.fooddelivery.order.model.Order;
@@ -17,6 +20,7 @@ import com.fooddelivery.order.repository.OrderRepository;
 import com.fooddelivery.order.security.AuthenticatedUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +48,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final CustomerClient customerClient;
     private final RestaurantClient restaurantClient;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public OrderResponse placeOrder(PlaceOrderRequest request, AuthenticatedUser currentUser) {
@@ -107,6 +112,11 @@ public class OrderService {
         order.setTotalAmount(total);
 
         Order saved = orderRepository.save(order);
+
+        // 4. Tell the other services. The Delivery Service will create the delivery and send the notifications.
+        //    This is asynchronous: we do not wait for it (OrderEventPublisher sends it after the commit).
+        eventPublisher.publishEvent(new OrderPlacedEvent(
+                saved.getId(), saved.getCustomerId(), saved.getRestaurantId(), saved.getTotalAmount()));
 
         log.info("Order #{} placed in {} ms", saved.getId(), System.currentTimeMillis() - start);
         return OrderResponse.from(saved);
@@ -181,7 +191,28 @@ public class OrderService {
             throw new BadRequestException("Order can no longer be cancelled (status: " + order.getStatus() + ")");
         }
         order.setStatus(OrderStatus.CANCELLED);
+        eventPublisher.publishEvent(new OrderCancelledEvent(order.getId(), order.getCustomerId()));
         return OrderResponse.from(order);
+    }
+
+    /**
+     * Called when the Delivery Service reports a change (RabbitMQ event).
+     * In the monolith, DeliveryService changed the order status directly in the shared database;
+     * now the Order Service is the only one that writes to order_db.
+     */
+    @Transactional
+    public void applyDeliveryStatusUpdate(DeliveryStatusUpdatedEvent event) {
+        Order order = findOrder(event.orderId());
+        order.setDeliveryId(event.deliveryId());
+        order.setDriverId(event.driverId());
+        switch (event.status()) {
+            case "PICKED_UP" -> order.setStatus(OrderStatus.OUT_FOR_DELIVERY);
+            case "DELIVERED" -> order.setStatus(OrderStatus.DELIVERED);
+            default -> {
+                // ASSIGNED: the order status does not change, we only store the driver.
+            }
+        }
+        log.info("Order #{} updated from delivery #{}: status {}", order.getId(), event.deliveryId(), order.getStatus());
     }
 
     private Order findOrder(Long id) {
