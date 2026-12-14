@@ -20,7 +20,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 6  | Event-driven messaging (RabbitMQ + DLQ) | User story 4.1          | ✅     | `feat(events)` |
 | 7  | API Gateway (routing, JWT, rate limit)  | User story 3.2          | ✅     | `feat(gateway)` |
 | 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ✅     | `build(docker)` |
-| 9  | Postman collection through the gateway  | User story 5.1          | ⏳     | `test(postman)` |
+| 9  | Postman collection through the gateway  | User story 5.1          | ✅     | `test(postman)` |
 | 10 | Documentation                           | User story 5.2          | ⏳     | `docs` |
 | 11 | End-to-end verification                 | User story 5.1          | ⏳     | `fix` / `docs` |
 
@@ -90,9 +90,9 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] `.env.example` for the secrets.
 
 ### Phase 9 — Postman collection
-- [ ] All endpoints called through the gateway (`http://localhost:8080`).
-- [ ] Full flow: register → browse restaurants → place order → delivery assigned automatically → picked up → delivered.
-- [ ] Requests for the fault tolerance and rate limiting checks.
+- [x] All endpoints called through the gateway (`http://localhost:8080`).
+- [x] Full flow: register → browse restaurants → place order → delivery assigned automatically → picked up → delivered.
+- [x] Requests for the fault tolerance and rate limiting checks.
 
 ### Phase 10 — Documentation
 - [ ] `docs/architecture.md` — diagram of services, databases, gateway and message flows.

@@ -33,7 +33,7 @@ spring:
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@userOrIpKeyResolver}"
 
-            # Login is limited per IP address, to slow down password guessing.
+            # Login is limited per IP address (bursts of 10, then 1 per second), to slow down password guessing.
             - id: customer-login
               uri: lb://customer-service
               predicates:
@@ -43,7 +43,7 @@ spring:
                 - name: RequestRateLimiter
                   args:
                     redis-rate-limiter.replenishRate: 1
-                    redis-rate-limiter.burstCapacity: 5
+                    redis-rate-limiter.burstCapacity: 10
                     redis-rate-limiter.requestedTokens: 1
                     key-resolver: "#{@userOrIpKeyResolver}"
 
