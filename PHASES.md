@@ -19,7 +19,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 5  | Delivery Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ✅ | `feat(delivery)` |
 | 6  | Event-driven messaging (RabbitMQ + DLQ) | User story 4.1          | ✅     | `feat(events)` |
 | 7  | API Gateway (routing, JWT, rate limit)  | User story 3.2          | ✅     | `feat(gateway)` |
-| 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ⏳     | `build(docker)` |
+| 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ✅     | `build(docker)` |
 | 9  | Postman collection through the gateway  | User story 5.1          | ⏳     | `test(postman)` |
 | 10 | Documentation                           | User story 5.2          | ⏳     | `docs` |
 | 11 | End-to-end verification                 | User story 5.1          | ⏳     | `fix` / `docs` |
@@ -82,12 +82,12 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] Rate limiting (Redis token bucket) on order placement and login.
 
 ### Phase 8 — Docker
-- [ ] Multi-stage `Dockerfile` (Maven build stage + small JRE runtime stage) for each of the 6 apps.
-- [ ] `.dockerignore` for each app.
-- [ ] `application-docker.yml` for each app (container hostnames, values from environment variables).
-- [ ] Root `docker-compose.yml`: PostgreSQL (4 databases), RabbitMQ, Redis, Eureka, 4 services, Gateway.
-- [ ] Health checks + `depends_on: condition: service_healthy` for the startup order.
-- [ ] `.env.example` for the secrets.
+- [x] Multi-stage `Dockerfile` (Maven build stage + small JRE runtime stage) for each of the 6 apps.
+- [x] `.dockerignore` for each app.
+- [x] `application-docker.yml` for each app (container hostnames, values from environment variables).
+- [x] Root `docker-compose.yml`: PostgreSQL (4 databases), RabbitMQ, Redis, Eureka, 4 services, Gateway.
+- [x] Health checks + `depends_on: condition: service_healthy` for the startup order.
+- [x] `.env.example` for the secrets.
 
 ### Phase 9 — Postman collection
 - [ ] All endpoints called through the gateway (`http://localhost:8080`).

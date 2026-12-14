@@ -1,0 +1,9 @@
+# Not needed to build the image: the build stage compiles from pom.xml + src only.
+target/
+.mvn/
+mvnw
+mvnw.cmd
+.idea/
+.vscode/
+*.iml
+*.log

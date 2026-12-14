@@ -1,0 +1,6 @@
+# Docker profile: active when SPRING_PROFILES_ACTIVE=docker (set in docker-compose.yml).
+# Host names are the service names from docker-compose.yml (postgres, rabbitmq, eureka-server, ...).
+# Secrets have NO default here: they must come from environment variables (see .env.example).
+eureka:
+  instance:
+    hostname: eureka-server

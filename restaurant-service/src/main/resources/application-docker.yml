@@ -1,0 +1,16 @@
+# Docker profile: active when SPRING_PROFILES_ACTIVE=docker (set in docker-compose.yml).
+# Host names are the service names from docker-compose.yml (postgres, rabbitmq, eureka-server, ...).
+# Secrets have NO default here: they must come from environment variables (see .env.example).
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/restaurant_db
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+  instance:
+    # Register the container IP address, which the other containers can reach.
+    prefer-ip-address: true
