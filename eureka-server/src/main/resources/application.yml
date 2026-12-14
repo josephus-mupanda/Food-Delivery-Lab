@@ -1,0 +1,24 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: eureka-server
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # This application IS the registry, so it does not register with itself
+    # and does not need to download the registry from anyone.
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    # Turned off so that a stopped service disappears quickly from the dashboard during the demo.
+    enable-self-preservation: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
