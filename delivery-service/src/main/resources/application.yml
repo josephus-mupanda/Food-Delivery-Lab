@@ -1,0 +1,68 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    # This name is how the service is registered in Eureka and how others call it: http://delivery-service
+    name: delivery-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/delivery_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  cloud:
+    openfeign:
+      # Wrap every Feign client in a Resilience4j circuit breaker (and use its fallback on failure).
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+# Circuit breaker rules, applied to every Feign call:
+# look at the last 10 calls; if 50% or more failed, OPEN the circuit for 10 seconds
+# (calls fail fast and go straight to the fallback), then let 3 test calls through (HALF_OPEN).
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        # A 404 means "not found", not "service broken": it must not open the circuit.
+        ignore-exceptions:
+          - feign.FeignException$NotFound
+  timelimiter:
+    configs:
+      default:
+        # A call that takes longer than this counts as a failure.
+        timeout-duration: 5s
+
+app:
+  notification:
+    # Simulated latency of the email/SMS provider, in milliseconds.
+    simulated-delay-ms: 400
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # /actuator/circuitbreakers shows each breaker state: CLOSED, OPEN or HALF_OPEN.
+        include: health,info,circuitbreakers,circuitbreakerevents
+
+logging:
+  level:
+    com.fooddelivery: INFO

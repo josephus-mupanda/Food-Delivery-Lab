@@ -16,7 +16,7 @@ Each phase ends with one or more commits, and the progress table below is update
 | 2  | Customer Service                        | User story 1.1          | ✅     | `feat(customer)` |
 | 3  | Restaurant Service                      | User story 1.1          | ✅     | `feat(restaurant)` |
 | 4  | Order Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ✅  | `feat(order)` |
-| 5  | Delivery Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ⏳ | `feat(delivery)` |
+| 5  | Delivery Service + Feign + circuit breakers | User stories 1.1, 1.2, 4.2 | ✅ | `feat(delivery)` |
 | 6  | Event-driven messaging (RabbitMQ + DLQ) | User story 4.1          | ⏳     | `feat(events)` |
 | 7  | API Gateway (routing, JWT, rate limit)  | User story 3.2          | ⏳     | `feat(gateway)` |
 | 8  | Docker (Dockerfiles, profiles, compose) | User stories 2.1, 2.2   | ⏳     | `build(docker)` |
@@ -61,12 +61,12 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] Unit tests for the order rules (mocked Feign clients).
 
 ### Phase 5 — Delivery Service (`delivery-service`, port 8084, `delivery_db`)
-- [ ] `Delivery` keeps `orderId` / `driverId` instead of entity relations.
-- [ ] OpenFeign `OrderClient` → fetch order details when creating a delivery.
-- [ ] OpenFeign `CustomerClient` → list drivers / check a driver exists.
-- [ ] Circuit breakers + fallbacks (if Customer Service is down the delivery just stays `PENDING`).
-- [ ] Notifications (logged messages) move here, out of the order request.
-- [ ] Unit tests for the delivery rules.
+- [x] `Delivery` keeps `orderId` / `driverId` instead of entity relations.
+- [x] OpenFeign `OrderClient` → fetch order details when creating a delivery.
+- [x] OpenFeign `CustomerClient` → list drivers / check a driver exists.
+- [x] Circuit breakers + fallbacks (if Customer Service is down the delivery just stays `PENDING`).
+- [x] Notifications (logged messages) move here, out of the order request.
+- [x] Unit tests for the delivery rules.
 
 ### Phase 6 — Event-driven messaging with RabbitMQ
 - [ ] Topic exchange `food-delivery.events`.
