@@ -84,6 +84,11 @@ management:
       exposure:
         # /actuator/gateway/routes lists the configured routes.
         include: health,info,gateway
+  endpoint:
+    gateway:
+      # This endpoint is switched off by default in Spring Cloud Gateway 4.3. "read-only" turns it on
+      # for reading (list the routes) without allowing anyone to change the routes through it.
+      access: read-only
 
 logging:
   level:
