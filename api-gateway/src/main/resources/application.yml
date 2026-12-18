@@ -74,8 +74,8 @@ eureka:
 
 app:
   jwt:
-    # Development-only default. Must be the SAME secret as the Customer Service (which creates the tokens).
-    secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789abcdef}
+    # Lab secret (default when JWT_SECRET is not set). Must be the SAME secret as the Customer Service (which creates the tokens).
+    secret: ${JWT_SECRET:CAqTwClBaG2/4Asfkr/lqr06z/trVeFVETK92NkdlCI=}
 
 management:
   endpoints:
