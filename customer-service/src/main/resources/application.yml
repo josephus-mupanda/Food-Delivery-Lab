@@ -6,7 +6,7 @@ spring:
     # This name is how the service is registered in Eureka and how others call it: http://customer-service
     name: customer-service
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/customer_db}
+    url: ${DB_URL:jdbc:postgresql://192.168.99.100:5432/customer_db}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
   jpa:
@@ -17,7 +17,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+      defaultZone: ${EUREKA_URL:http://192.168.99.100:8761/eureka/}
 
 app:
   jwt:

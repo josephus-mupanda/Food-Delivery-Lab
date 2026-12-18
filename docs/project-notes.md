@@ -24,7 +24,7 @@ Read them top to bottom once, then use section 4 ("requirement → file" table) 
 
 ```
 Client (Postman)
-   │  http://localhost:8080   (on this laptop: http://192.168.99.100:8080)
+   │  http://192.168.99.100:8080   (the Docker VM)
    ▼
 API Gateway :8080 ── JWT check ── rate limit (Redis)
    ├── /api/customers/**   → customer-service   :8081 → customer_db
@@ -131,7 +131,7 @@ them through the gateway (they get 404). Inside the services they are `permitAll
 dependencies and a code change does not download them again.
 
 **How the health checks work.** Spring Boot Actuator exposes `/actuator/health`. The healthcheck runs
-`wget http://localhost:8083/actuator/health` inside the container. Postgres uses `pg_isready`, RabbitMQ
+`wget http://localhost:8083/actuator/health` inside the container (there, `localhost` is the container itself). Postgres uses `pg_isready`, RabbitMQ
 `rabbitmq-diagnostics ping`, Redis `redis-cli ping`. A service starts only when the containers it needs are healthy.
 
 #### User story 2.2 — Docker profile and environment variables
@@ -161,7 +161,7 @@ Both **must** have the same value. In a real project it would only live in a sec
 |---|---|---|
 | Standalone Eureka Server | Spring Boot app with `@EnableEurekaServer`; it does not register itself (`register-with-eureka: false`) | [EurekaServerApplication.java:12](../eureka-server/src/main/java/com/fooddelivery/eureka/EurekaServerApplication.java#L12), [eureka application.yml:14](../eureka-server/src/main/resources/application.yml#L14) |
 | All 4 services register | `spring-cloud-starter-netflix-eureka-client` + `eureka.client.service-url.defaultZone` | [order application.yml:43](../order-service/src/main/resources/application.yml#L43) |
-| Dashboard on :8761 | http://localhost:8761 (here http://192.168.99.100:8761) shows the 4 services + the gateway | — |
+| Dashboard on :8761 | http://192.168.99.100:8761 shows the 4 services + the gateway | — |
 | Logical names, not IP:port | The registered name is `spring.application.name`; Feign (`name = "customer-service"`) and the gateway (`lb://customer-service`) use it | [order application.yml:7](../order-service/src/main/resources/application.yml#L7) |
 
 In Docker, `prefer-ip-address: true` makes each service register its **container IP**, which the other containers can reach
@@ -314,10 +314,10 @@ What was actually run and passed (in Docker) is listed in [PHASES.md](../PHASES.
 
 ## 5. Demo script for the review (about 10 minutes)
 
-On this laptop replace `localhost` with `192.168.99.100`.
+Everything runs in the Docker VM: all URLs use `192.168.99.100`.
 
 1. **Start:** `run-docker.cmd` (or `docker-compose up -d --build`). Show `docker-compose ps`: 9 containers, all `healthy`.
-2. **Eureka:** open http://localhost:8761 → CUSTOMER-SERVICE, RESTAURANT-SERVICE, ORDER-SERVICE, DELIVERY-SERVICE, API-GATEWAY.
+2. **Eureka:** open http://192.168.99.100:8761 → CUSTOMER-SERVICE, RESTAURANT-SERVICE, ORDER-SERVICE, DELIVERY-SERVICE, API-GATEWAY.
 3. **Gateway + JWT:** in Postman call `GET /api/orders/my` without a token → **401**. Log in as `alice` (`Password123!`) → token.
 4. **Full flow:** place an order as alice → **201**. Immediately `GET /api/deliveries/order/{id}` → the delivery exists, status
    `ASSIGNED`, with a driver: **created by the event, not by the order request**. Show the Delivery Service logs
@@ -326,10 +326,10 @@ On this laptop replace `localhost` with `192.168.99.100`.
    set the delivery to PICKED_UP → the order becomes `OUT_FOR_DELIVERY`; DELIVERED → order `DELIVERED`.
 6. **Rate limit:** send `POST /api/orders` 6+ times quickly → **429**.
 7. **Circuit breaker:** `docker-compose stop restaurant-service`, place an order → fast **503** "Restaurant Service is
-   unavailable". Open http://localhost:8083/actuator/circuitbreakers → `RestaurantClientgetRestaurantLong` is **OPEN**.
+   unavailable". Open http://192.168.99.100:8083/actuator/circuitbreakers → `RestaurantClientgetRestaurantLong` is **OPEN**.
    `GET /api/orders/my` still works. `docker-compose start restaurant-service` afterwards.
 8. **Delivery Service down:** `docker-compose stop delivery-service`, place an order → still **201**. In the RabbitMQ UI
-   (http://localhost:15672) the message waits in `delivery-service.order-placed`. Start the Delivery Service again → the
+   (http://192.168.99.100:15672) the message waits in `delivery-service.order-placed`. Start the Delivery Service again → the
    delivery is created.
 9. **DLQ:** in the RabbitMQ UI, publish to exchange `food-delivery.events` with routing key `order.placed` and payload
    `{"orderId":99999}` → the Delivery Service tries 3 times (logs) → the message appears in `delivery-service.order-placed.dlq`.

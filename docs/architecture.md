@@ -92,7 +92,7 @@ RabbitMQ (:5672)       ──  Event bus (topic exchange "food-delivery.events")
 | **Order Service** | 8083 | Places orders, restaurant-side status (CONFIRMED, PREPARING, READY_FOR_PICKUP), cancel | `order_db`, Customer + Restaurant (Feign), RabbitMQ |
 | **Delivery Service** | 8084 | Creates deliveries, assigns drivers, driver-side status (PICKED_UP, DELIVERED), sends notifications | `delivery_db`, Order + Customer (Feign), RabbitMQ |
 | **PostgreSQL** | 5432 | One server, four separate databases | — |
-| **RabbitMQ** | 5672 / 15672 | Event bus; UI at `http://localhost:15672` | — |
+| **RabbitMQ** | 5672 / 15672 | Event bus; UI at `http://192.168.99.100:15672` | — |
 | **Redis** | 6379 (inside the Docker network only) | Token buckets of the gateway rate limiter | — |
 
 ## 3. How a request is authenticated
@@ -175,8 +175,8 @@ message is rejected and RabbitMQ moves it to the `.dlq` queue, where it can be i
 | Order Service down while a delivery is created | The listener fails → 3 retries → message moved to the **dead letter queue**. |
 | RabbitMQ down when an order is placed | The order is saved and returned; the publish error is logged (a transactional outbox would be the production fix). |
 
-Circuit breaker states: `GET http://localhost:8083/actuator/circuitbreakers` (Order Service) and
-`GET http://localhost:8084/actuator/circuitbreakers` (Delivery Service).
+Circuit breaker states: `GET http://192.168.99.100:8083/actuator/circuitbreakers` (Order Service) and
+`GET http://192.168.99.100:8084/actuator/circuitbreakers` (Delivery Service).
 
 ## 7. Startup order (Docker Compose)
 

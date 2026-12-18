@@ -1,6 +1,6 @@
 # API Contracts
 
-All client calls go through the **API Gateway: `http://localhost:8080`**.
+All client calls go through the **API Gateway: `http://192.168.99.100:8080`**.
 
 - **Auth:** send `Authorization: Bearer <token>` (token from register or login). Public endpoints are marked 🌐.
 - **Roles:** `CUSTOMER`, `RESTAURANT_OWNER`, `DRIVER`, `ADMIN`.

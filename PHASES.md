@@ -36,7 +36,7 @@ Each phase ends with one or more commits, and the progress table below is update
 
 ### Phase 1 — Eureka Server (`eureka-server`, port 8761)
 - [x] New Spring Boot project with `@EnableEurekaServer`.
-- [x] It does not register itself; dashboard at `http://localhost:8761`.
+- [x] It does not register itself; dashboard at `http://192.168.99.100:8761`.
 
 ### Phase 2 — Customer Service (`customer-service`, port 8081, `customer_db`)
 - [x] Copy `Customer`, `Role`, repository, DTOs, register/login logic from the monolith.
@@ -90,7 +90,7 @@ Each phase ends with one or more commits, and the progress table below is update
 - [x] `.env.example` for the secrets.
 
 ### Phase 9 — Postman collection
-- [x] All endpoints called through the gateway (`http://localhost:8080`).
+- [x] All endpoints called through the gateway (`http://192.168.99.100:8080`).
 - [x] Full flow: register → browse restaurants → place order → delivery assigned automatically → picked up → delivered.
 - [x] Requests for the fault tolerance and rate limiting checks.
 

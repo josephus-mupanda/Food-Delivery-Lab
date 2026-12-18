@@ -52,7 +52,9 @@ Each service is an independent Maven project (own `pom.xml`, own Maven wrapper, 
 
 ## Prerequisites
 
-- **Docker Desktop** with Docker Compose v2 (`docker compose version`). Give Docker at least 4 GB of memory.
+- **Docker** with at least 4 GB of memory. This project is run with **Docker Toolbox**: Docker inside a VirtualBox
+  VM whose address is **`192.168.99.100`**, so every URL in this README and in the Postman collection uses that
+  address. (With Docker Desktop instead, replace `192.168.99.100` by `localhost`.)
 - To run a service outside Docker or run the unit tests: **JDK 21** (Maven itself is not needed, each project has `mvnw`).
 
 ## Run the whole system with Docker
@@ -70,12 +72,12 @@ The first build downloads the Maven dependencies and takes a few minutes. When `
 
 | What | URL |
 |------|-----|
-| API (through the gateway) | http://localhost:8080 |
-| Eureka dashboard (4 services + gateway registered) | http://localhost:8761 |
-| RabbitMQ management UI (user/password from `.env`) | http://localhost:15672 |
-| Gateway routes | http://localhost:8080/actuator/gateway/routes |
-| Circuit breakers — Order Service | http://localhost:8083/actuator/circuitbreakers |
-| Circuit breakers — Delivery Service | http://localhost:8084/actuator/circuitbreakers |
+| API (through the gateway) | http://192.168.99.100:8080 |
+| Eureka dashboard (4 services + gateway registered) | http://192.168.99.100:8761 |
+| RabbitMQ management UI (user/password from `.env`) | http://192.168.99.100:15672 |
+| Gateway routes | http://192.168.99.100:8080/actuator/gateway/routes |
+| Circuit breakers — Order Service | http://192.168.99.100:8083/actuator/circuitbreakers |
+| Circuit breakers — Delivery Service | http://192.168.99.100:8084/actuator/circuitbreakers |
 
 Stop with `docker compose down`. Reset all data with `docker compose down -v`.
 
@@ -104,9 +106,8 @@ A few things differ from Docker Desktop:
    docker-compose up -d customer-service restaurant-service order-service delivery-service
    docker-compose up -d api-gateway
    ```
-4. **Use the VM's IP instead of `localhost`** for every URL in this README (`docker-machine ip default`,
-   usually `192.168.99.100`), e.g. `http://192.168.99.100:8080`. In Postman, set the `baseUrl` and
-   `orderServiceUrl` collection variables to that IP.
+4. **All URLs use the VM's IP `192.168.99.100`** (check it with `docker-machine ip default`). The Postman
+   collection and the services' default settings already use it; if your VM has another IP, change it there.
 5. If RabbitMQ keeps crashing after the VM was switched off abruptly, recreate it with a fresh data volume:
    `docker-compose rm -f -s -v rabbitmq && docker-compose up -d rabbitmq`.
 
@@ -146,7 +147,7 @@ Created on the first start (all use `SEED_PASSWORD`, `Password123!` in `.env.exa
 ```bash
 docker compose stop restaurant-service
 # POST /api/orders  →  503 "Restaurant Service is unavailable. Please try again later." (fast, no hang)
-# after 5+ tries, http://localhost:8083/actuator/circuitbreakers shows the restaurant breaker OPEN
+# after 5+ tries, http://192.168.99.100:8083/actuator/circuitbreakers shows the restaurant breaker OPEN
 docker compose start restaurant-service
 
 docker compose stop delivery-service
@@ -158,7 +159,7 @@ docker compose start delivery-service
 ## Run a service locally (without its container)
 
 Start only the infrastructure in Docker, then run the service you are working on with its Maven wrapper
-(the default profile uses `localhost` and development defaults):
+(the default profile connects to PostgreSQL, RabbitMQ and Eureka in the VM at `192.168.99.100`):
 
 ```bash
 docker compose up -d postgres rabbitmq redis eureka-server

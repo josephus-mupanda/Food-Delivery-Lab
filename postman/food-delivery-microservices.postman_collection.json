@@ -7,11 +7,11 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "http://192.168.99.100:8080"
     },
     {
       "key": "orderServiceUrl",
-      "value": "http://localhost:8083"
+      "value": "http://192.168.99.100:8083"
     },
     {
       "key": "password",
